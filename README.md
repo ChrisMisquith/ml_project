@@ -1,13 +1,30 @@
 # EEG emotion recognition with stable channel selection and uncertainty-aware prediction
 
-[Results and figures](RESULTS.md) · [Run the study](RUN.md) · [Methods](REVISION_METHODS.md) · [Tables](outputs/revision)
+[Baseline results](RESULTS.md) · [Run the baseline](RUN.md) · [Methods](REVISION_METHODS.md) · [Follow-up and reproduction guide](TRANSFER.md) · [New results](outputs/transfer/summary.csv)
+
+## What changed in the latest experiment?
+
+**The model answered 48.77% of the time against a 50% target, up from 26.78%, without a quota.** We kept the team's classifier and changed how we estimated confidence. Overall accuracy stayed at **53.54%**. As the model answered more often, the error rate among its answers rose from 31.39% to 36.56%.
+
+| Measure | Team baseline | Align each person separately | Also normalize score spread |
+|---|---:|---:|---:|
+| Coverage with a cutoff learned from other people | 26.78% | 37.16% | 48.77% |
+| Average distance from 50% coverage per person | 23.22 points | 13.72 points | 5.24 points |
+| Pooled error among accepted predictions | 31.39% | 34.39% | 36.56% |
+| Pooled expected calibration error (lower is better) | 0.1219 | 0.0751 | 0.0366 |
+| Mean individual calibration error | 0.1494 | 0.1378 | 0.1200 |
+| Negative log likelihood | 1.1704 | 1.1532 | 1.1376 |
+
+**Coverage moved closer to 50% for all 15 people** with separate alignment and root mean square (RMS) normalization (Holm-adjusted paired p = 0.00085). Calibration error fell for 11 of 15 people, but that difference was inconclusive after adjustment. These exploratory results reuse the original cohort and require unlabeled data from the new person.
+
+[Per-person results](outputs/transfer/participants.csv) · [Paired tests](outputs/transfer/paired.csv) · [Calibration and coverage plots](outputs/transfer/transfer.png) · [Original tables](outputs/revision)
 
 ## Six review points at a glance
 
 1. **Leakage.** The team fixed the main bug. We verified the fix and completed all 15 folds. Accuracy was **53.54%**.
 2. **What helped.** Separate tests showed that alignment helped. The evidence for choosing exactly 32 electrodes was inconclusive.
 3. **Statistics.** We added per-person scores, uncertainty intervals and tests that account for multiple comparisons.
-4. **Confidence.** A rule targeting 50% coverage answered only 26.78% of the time. A per-person quota reached 50.02% with more errors.
+4. **Confidence.** The revised rule reached 48.77% coverage using a frozen cutoff. A separate quota reached 50.02% by fixing the number of answers.
 5. **DEAP.** We excluded the weak DEAP result. There is no claim that the method works across datasets.
 6. **Contribution.** We propose focusing the paper on why confidence rules miss their target for new people and the cost of meeting that target. The manuscript still needs revision.
 
@@ -101,13 +118,22 @@ All three sessions were pooled within each participant. Windows from a trial sha
 
 | Policy aiming for 50% coverage | Actual coverage | Range across people | Error among accepted predictions |
 |---|---:|---:|---:|
-| Frozen source threshold | 26.78% | 14.13–39.56% | 31.39% |
+| Frozen source threshold (baseline) | 26.78% | 14.13–39.56% | 31.39% |
+| Frozen threshold after separate alignment and RMS normalization | 48.77% | 41.44–59.04% | 36.56% |
 | Unlabeled participant quota | 50.02% | 50.02–50.02% | 37.14% |
 | Random acceptance, in expectation | 50% | — | 46.46% |
 
 **The quota controls how often the model answers.** It accepted more difficult windows, and the pooled error rate among answers rose by 5.75 percentage points. The two policies operate at different coverage levels. The quota needs the complete batch and does not guarantee a particular error rate.
 
-### How well can we spot mistakes?
+### What remains uncertain?
+
+At identical 50.02% coverage, the accepted error rate was 37.14% for the baseline and 36.50% with normalization. The difference was inconclusive. When we targeted a 35% error rate on the training participants, the normalized rule exceeded that target for 8 of 15 unseen people.
+
+The main comparison requires all three sessions as one unlabeled batch. An exploratory [one-session version](outputs/transfer/session_check.csv) reached 51.04% coverage on average, ranging from 29.81% to 69.34% across individual sessions. It still requires a complete session.
+
+**Leakage check.** We reused the recorded training-only choices for each fold and reproduced the baseline decisions. Changing the test labels for all 37,575 windows across 15 separate replays left every input to the new policies unchanged. The [audit](src/transfer_audit.py) checks the transfer stage with the original model choices held fixed.
+
+### How well could the baseline spot mistakes?
 
 Incorrect predictions were 46.46% of all windows, so random ranking has an average-precision baseline of about 0.465. Higher AUROC and average precision indicate better detection. Lower area under the risk–coverage curve (AURC) indicates fewer errors across acceptance levels.
 
@@ -129,7 +155,7 @@ Temperature scaling reduced pooled expected calibration error from **0.1703 to 0
 
 **Team baseline.** The original framing emphasized combining existing techniques and described the system as reliable.
 
-**Proposed revision.** Focus the paper on how performance and coverage change when the model meets a new person. The strongest practical finding is that thresholds learned on other people can miss the requested coverage badly. A batch quota makes coverage predictable, at a measurable cost in errors. We should not claim to have invented quota-based ranking.
+**Proposed revision.** Focus the paper on how individually aligned calibration and score normalization bring coverage closer to the target for unseen people. Report the increase in accepted errors alongside the gain in coverage. The quota provides a separate comparison at a fixed acceptance count.
 
 Suggested title — **EEG Emotion Recognition with Stable Channel Selection and Uncertainty-Aware Prediction: A Nested LOSO Study**
 

@@ -38,6 +38,7 @@ scratch/
 
 outputs/*
 !outputs/revision/
+!outputs/transfer/
 *.npz
 *.npy
 *.joblib
