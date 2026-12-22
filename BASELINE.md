@@ -1,7 +1,7 @@
 # EEG emotion recognition with stable channel selection and uncertainty-aware prediction
-## Nested LOSO and reliability under subject shift
+## Baseline model • nested LOSO
 
-**The team protocol achieved 53.54% accuracy** with 32 stability-selected electrodes and jointly tuned C and λ. The paired gain over no alignment was 12.40 percentage points (95% CI 6.46–18.33, Holm-adjusted p = 0.0103). The original 56.34% was exploratory and is superseded.
+**The team protocol achieved 53.54% accuracy** with 32 stability-selected electrodes and jointly tuned C and λ. The paired gain over no alignment was 12.40 percentage points (95% CI 6.46–18.33, Holm-adjusted p = 0.0103).
 
 **The main finding is about coverage under subject shift.** A source-trained rule aiming to answer half the time accepted only 26.78% of test windows. Enforcing a per-participant quota reached 50.02%, with a cost in errors. The quota controls the number of answers. It provides no guarantee of their correctness.
 
@@ -14,9 +14,9 @@
 
 Each outer fold withheld one participant. The other 14 supplied channel selection, scaling, tuning, temperature calibration and primary thresholds. The three sessions were pooled per person. Unlabeled target features supplied batch moments for alignment. Windows share trial labels and temporal information through LDS smoothing. We use participants for paired inference. All 15 folds and 37,575 windows were evaluated per condition.
 
-![Participant accuracy and coverage](outputs/revision/subject_transfer.png)
+![Participant accuracy and coverage](outputs/baseline/subject_transfer.png)
 
-[Participant table](outputs/revision/primary_subjects.csv) · [Methods and literature](REVISION_METHODS.md) · [Fold choices](outputs/revision/choices.csv)
+[Participant table](outputs/baseline/primary_subjects.csv) · [Methods and literature](BASELINE_METHODS.md) · [Fold choices](outputs/baseline/choices.csv)
 
 ## What accounts for the alignment gain?
 
@@ -37,7 +37,7 @@ Every row uses the same four candidate C values, selected on source participants
 
 Mean alignment and z-scoring each improved on the unadapted average. The joint model's advantage over either simpler control did not reach 0.05 after adjustment. The data do not support attributing the entire gain to covariance alignment. Inner selection chose λ = 0.1 in ten folds and 0.01 in five. Choosing λ = 1 for the headline based on outer accuracy would repeat the model-selection problem.
 
-[Individual scores](outputs/revision/alignment_subjects.csv) · [Intervals](outputs/revision/alignment_ci.csv) · [Paired differences and tests](outputs/revision/alignment_paired.csv)
+[Individual scores](outputs/baseline/alignment_subjects.csv) · [Intervals](outputs/baseline/alignment_ci.csv) · [Paired differences and tests](outputs/baseline/alignment_paired.csv)
 
 ## Does uncertainty identify mistakes?
 
@@ -53,9 +53,9 @@ Temperature scaling reduced pooled 15-bin ECE from 0.1703 to 0.1219 and negative
 
 **One trial explains the sharp drop at the right of the calibration plot.** All 30 predictions in the highest occupied post-scaling bin (86.67–93.33% confidence) were wrong. They came from one trial (participant 10, session 1, trial 24). Treat this as one concentrated failure and avoid extrapolating a population error rate from 30 correlated windows.
 
-![Calibration and risk compared with random retention](outputs/revision/uncertainty.png)
+![Calibration and risk compared with random retention](outputs/baseline/uncertainty.png)
 
-[Detection scores](outputs/revision/uncertainty.csv) · [Participant intervals](outputs/revision/uncertainty_ci.csv) · [Calibration](outputs/revision/calibration.csv) · [Reliability bins](outputs/revision/reliability_bins.csv)
+[Detection scores](outputs/baseline/uncertainty.csv) · [Participant intervals](outputs/baseline/uncertainty_ci.csv) · [Calibration](outputs/baseline/calibration.csv) · [Reliability bins](outputs/baseline/reliability_bins.csv)
 
 ## Can a participant quota correct coverage?
 
@@ -67,18 +67,7 @@ Temperature scaling reduced pooled 15-bin ECE from 0.1703 to 0.1219 and negative
 
 The quota retains the 1,253 least uncertain of 2,505 windows per person without labels. Average absolute coverage error fell from 23.22 to 0.02 percentage points by construction. Pooled risk rose by 5.75 points as more predictions were accepted. The mean of 15 paired participant risk increases was 7.90 points (95% interval 3.88–11.93). The two summaries differ because the source rule accepts different counts per participant. The rules operate at different achieved coverages. This comparison cannot establish superior ranking by either rule. Quotas require the whole batch and cannot be used unchanged for streaming.
 
-[Nine coverage levels](outputs/revision/coverage.csv) · [Individual coverage and risk](outputs/revision/coverage_by_subject.csv) · [Paired policy analysis](outputs/revision/policy_paired.csv)
-
-## Earlier independent analysis
-
-| Previous verified analysis | Accuracy | Balanced accuracy | Macro-F1 | Error AUROC |
-|---|---:|---:|---:|---:|
-| 32 selected electrodes | 54.82% | 54.52% | 54.30% | 0.674 |
-| All 62 | 55.73% | 55.43% | 55.51% | 0.685 |
-
-The [previous run](../ML-project/outputs/nested_verified/metrics.csv) used 14 inner holdouts. The team protocol uses grouped three-fold validation and retunes inside source calibration splits. Report all conditions and keep the two protocols separate.
-
-The primary team condition is 32 stability-selected electrodes with jointly tuned C and λ, regardless of which condition performs best. The supplementary channel study fixes C at 0.001 and λ at 1 for every selector. No target labels determine either policy. The per-participant acceptance quota is a separate unlabeled-batch diagnostic.
+[Nine coverage levels](outputs/baseline/coverage.csv) · [Individual coverage and risk](outputs/baseline/coverage_by_subject.csv) · [Paired policy analysis](outputs/baseline/policy_paired.csv)
 
 ## Channel selection under matched fixed settings
 
@@ -95,10 +84,6 @@ All 15 outer folds are complete. The 32-channel stability selector had the highe
 | Variance 32 | 54.21% | 50.08–58.35% | 1.000 |
 | ANOVA 32 | 52.25% | 48.28–56.22% | 1.000 |
 
-![Channel count, participant traces and 95% intervals](outputs/revision/channels.png)
+![Channel count, participant traces and 95% intervals](outputs/baseline/channels.png)
 
-[Participant scores](outputs/revision/channels_subjects.csv) · [Ten random seeds](outputs/revision/random_replicates.csv) · [Intervals](outputs/revision/channels_ci.csv) · [Paired Wilcoxon tests](outputs/revision/channels_paired.csv) · [Methods and published comparisons](REVISION_METHODS.md)
-
-## Scope for the manuscript
-
-Use **EEG Emotion Recognition with Stable Channel Selection and Uncertainty-Aware Prediction: A Nested LOSO Study**. Focus on subject shift and the distinction between controlling coverage and detecting errors. DEAP is excluded. [DANN, DAN, MS-MDA and Gusa](REVISION_METHODS.md#published-cross-subject-seed-iv-context) are published comparisons only. We have not trained those networks here. The results do not establish external generalization or an optimal fixed headset.
+[Participant scores](outputs/baseline/channels_subjects.csv) · [Ten random seeds](outputs/baseline/random_replicates.csv) · [Intervals](outputs/baseline/channels_ci.csv) · [Paired Wilcoxon tests](outputs/baseline/channels_paired.csv) · [Methods and published comparisons](BASELINE_METHODS.md)

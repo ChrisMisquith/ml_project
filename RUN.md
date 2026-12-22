@@ -49,4 +49,8 @@ After both experiments finish for all 15 participants, replace CACHE_KEY with th
 python -m src.revision_analysis scratch/revision/CACHE_KEY
 ```
 
-This rewrites 17 CSV tables and three PNG figures in [outputs/revision](outputs/revision). Check the mean accuracy in primary_subjects.csv against 53.54%. See [results](RESULTS.md) for interpretation. The earlier 54.82% comparison in the README used a separate protocol and is outside this run.
+This rewrites 17 CSV tables and three PNG figures in [outputs/baseline](outputs/baseline). Check the mean accuracy in primary_subjects.csv against 53.54%. See [results](BASELINE.md) for interpretation.
+
+## Reproduce the proposed model
+
+Next run the [baseline confidence experiments](BASELINE_TRANSFER.md#reproduce-locally), followed by the [proposed model and comparisons](PROPOSED.md#reproduction). Use the same baseline cache for both. The SVM and confidence analyses run on CPU. Only the neural comparisons require PyTorch.

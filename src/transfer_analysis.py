@@ -17,7 +17,7 @@ from src.analyze_uncertainty import (
 from src.revision_analysis import interval, holm_adjust, exact_wilcoxon_signed_rank
 from src.transfer import decisions, NOMINAL, RISK_TARGET, SUBJECTS
 
-DEST = Path('outputs/transfer')
+DEST = Path('outputs/baseline_transfer')
 PRIMARY = ('baseline', 'person', 'person_rms')
 
 
@@ -122,7 +122,7 @@ def analyze(cache):
                             risk=wrong[accepted].mean() if accepted.any() else np.nan,
                             ece=expected_calibration_error(p,y[ix])))
     frame = pd.DataFrame(rows)
-    base = pd.read_csv('outputs/revision/primary_subjects.csv').set_index('subject')
+    base = pd.read_csv('outputs/baseline/primary_subjects.csv').set_index('subject')
     for policy,kind in [('baseline','source'),('baseline_quota','batch')]:
         g = frame[frame.policy==policy].set_index('subject')
         np.testing.assert_array_equal(g.index,base.index)

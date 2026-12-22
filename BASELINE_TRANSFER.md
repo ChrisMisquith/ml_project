@@ -1,8 +1,12 @@
-# How well do confidence and acceptance thresholds transfer to a new person?
+# Baseline confidence experiments (53.54% classifier)
+
+See [the proposed model](PROPOSED.md) for the separate 55.49% experiment.
+
+How well do confidence and acceptance thresholds transfer to a new person?
 
 **We got closer to the desired coverage for all 15 people.** A cutoff learned from other participants accepted 48.77% of predictions on average, against a target of 50%. The team baseline accepted 26.78%. Overall classification accuracy stayed at 53.54%. More answers came with more errors.
 
-[Original results](RESULTS.md) · [Summary](outputs/transfer/summary.csv) · [Each participant](outputs/transfer/participants.csv) · [Paired tests](outputs/transfer/paired.csv) · [Calibration bins](outputs/transfer/reliability.csv)
+[Original results](BASELINE.md) · [Summary](outputs/baseline_transfer/summary.csv) · [Each participant](outputs/baseline_transfer/participants.csv) · [Paired tests](outputs/baseline_transfer/paired.csv) · [Calibration bins](outputs/baseline_transfer/reliability.csv)
 
 ## 1. Confidence calibration
 
@@ -26,7 +30,7 @@ Lower calibration error (15 equal-width confidence bins) and negative log likeli
 
 These rules use a source cutoff with no required acceptance count. Normalization reduced the mean absolute coverage gap by 17.99 percentage points (paired 95% t interval 13.42–22.55, Holm-adjusted Wilcoxon p = 0.00085). All three use an unlabeled batch containing the new participant’s three sessions. They cannot make a real-time decision on an isolated window.
 
-![Calibration and percentage of windows accepted per participant](outputs/transfer/transfer.png)
+![Calibration and percentage of windows accepted per participant](outputs/baseline_transfer/transfer.png)
 
 The dashed horizontal lines mark the 50% goal. Larger calibration dots represent more windows. The right panel uses a separate protocol described below.
 
@@ -39,11 +43,11 @@ The dashed horizontal lines mark the 50% goal. Larger calibration dots represent
 
 **First-session warm-up.** We aligned each session separately. We used a temperature learned from source holdouts for sessions 2 and 3. For the new participant we used the median uncertainty of session 1 as a cutoff for both later sessions. The cutoff stayed frozen. On sessions 2 and 3 the corresponding source cutoff reached 41.75% coverage with 33.97% pooled error. Warm-up reached 49.89% with 35.67% error. Its coverage ranged from 34.22% to 63.66% across people. The reduction in individual coverage gap was inconclusive (adjusted p = 0.753).
 
-**One session at a time.** After observing the full-batch results, we explored applying CORAL and normalization independently to each complete session with no warm-up. Using source cutoffs, coverage moved from 40.69% to 51.04% and pooled error from 32.72% to 34.40%. Classification accuracy was 53.20% in both cases. Across the 45 individual sessions, coverage after normalization ranged from 29.81% to 69.34%. These [session results](outputs/transfer/session_check.csv) are descriptive and excluded from the primary paired comparisons. Each session must finish before scoring. No later session contributes to an earlier one.
+**One session at a time.** After observing the full-batch results, we explored applying CORAL and normalization independently to each complete session with no warm-up. Using source cutoffs, coverage moved from 40.69% to 51.04% and pooled error from 32.72% to 34.40%. Classification accuracy was 53.20% in both cases. Across the 45 individual sessions, coverage after normalization ranged from 29.81% to 69.34%. These [session results](outputs/baseline_transfer/session_check.csv) are descriptive and excluded from the primary paired comparisons. Each session must finish before scoring. No later session contributes to an earlier one.
 
 ## How the experiment was protected
 
-- The [team baseline](REVISION_METHODS.md) stays in `outputs/revision`. We verified the 45 input hashes, the 15 outer partitions and the recorded source splits. We reused the team’s recorded electrode, C and λ choices for each split. The original classifier tuning procedure remains unchanged.
+- The [team baseline](BASELINE_METHODS.md) stays in `outputs/baseline`. We verified the 45 input hashes, the 15 outer partitions and the recorded source splits. We reused the team’s recorded electrode, C and λ choices for each split. The original classifier tuning procedure remains unchanged.
 - Each outer participant had three source calibration fits and one final source fit. Each calibration model excluded its entire held-out source group. We aligned each member of that group individually with the same fitted source model. This preserves the team’s three grouped splits. It does not retrain 14 separate inner models. The difference in training set size between calibration and final fitting remains.
 - For RMS normalization we subtract the four-class mean from each window’s scores, then divide all centered scores in the batch by their root mean square, floored at 1e-10. This positive rescaling preserves the predicted class. Batch statistics use features and scores without labels. The effective scale depends on the new participant.
 - Temperatures are fitted on out-of-fold source scores. Source confidence cutoffs use temperatures cross-fitted by source participant and the median of one minus maximum probability. The final temperature uses all 14 participants’ out-of-fold scores. The two explicit exceptions to frozen source cutoffs are the quota and warm-up comparisons.
@@ -63,4 +67,4 @@ python -m src.transfer_analysis
 python -m pytest -q tests/test_transfer.py
 ```
 
-The CPU runner uses the original scikit-learn solver and limits each worker to one numerical thread. The smoke test runs one fold. The full replay refits 60 source classifiers. The audit repeats those fits with perturbed test labels. Private scores and labels stay under ignored `scratch/transfer`. The final analysis writes aggregate files to `outputs/transfer`. Keep the original study and these follow-up results separate.
+The CPU runner uses the original scikit-learn solver and limits each worker to one numerical thread. The smoke test runs one fold. The full replay refits 60 source classifiers. The audit repeats those fits with perturbed test labels. Private scores and labels stay under ignored `scratch/transfer`. The final analysis writes aggregate files to `outputs/baseline_transfer`. Keep the original study and these follow-up results separate.

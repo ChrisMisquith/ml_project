@@ -37,8 +37,9 @@ scratch/
 *.pkl
 
 outputs/*
-!outputs/revision/
-!outputs/transfer/
+!outputs/baseline/
+!outputs/baseline_transfer/
+!outputs/proposed/
 *.npz
 *.npy
 *.joblib

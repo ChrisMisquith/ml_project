@@ -1,4 +1,4 @@
-# How the new evaluation answers the review
+# Baseline methods and published comparisons
 
 ## Study design
 
@@ -41,4 +41,4 @@ For example, [Chen et al., Table 2](https://www.frontiersin.org/journals/neurosc
 
 ## Reproduction
 
-See the [standalone run guide](RUN.md) and [results](RESULTS.md).
+See the [standalone run guide](RUN.md) and [results](BASELINE.md).

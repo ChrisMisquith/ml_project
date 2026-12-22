@@ -19,7 +19,7 @@ GRIDS = {mode: [(mode, 1.)] for mode in ('none','target_zscore','mean_only','cov
 GRIDS.update({f'coral_{v:g}': [('coral',v)] for v in LAMS})
 GRIDS['joint'] = [('coral',v) for v in LAMS]
 Q = (.2,.25,.3,.5,.6,.7,.8,.9,1.)
-ROOT = Path('outputs/revision')
+ROOT = Path('outputs/baseline')
 KEYS = ['subject_id','session_id','trial_id','window_id']
 
 
