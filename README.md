@@ -1,4 +1,16 @@
-# EEG channel reduction — what changed after the professor’s review
+# EEG emotion recognition with stable channel selection and uncertainty-aware prediction
+
+[Results and figures](RESULTS.md) · [Run the study](RUN.md) · [Methods](REVISION_METHODS.md) · [Tables](outputs/revision)
+
+## Six review points at a glance
+
+1. **Leakage.** The team fixed the main bug. We verified the fix and completed all 15 folds. Accuracy was **53.54%**.
+2. **What helped.** Separate tests showed that alignment helped. The evidence for choosing exactly 32 electrodes was inconclusive.
+3. **Statistics.** We added per-person scores, uncertainty intervals and tests that account for multiple comparisons.
+4. **Confidence.** A rule targeting 50% coverage answered only 26.78% of the time. A per-person quota reached 50.02% with more errors.
+5. **DEAP.** We excluded the weak DEAP result. There is no claim that the method works across datasets.
+6. **Contribution.** We propose focusing the paper on why confidence rules miss their target for new people and the cost of meeting that target. The manuscript still needs revision.
+
 
 **The team had already fixed the main leakage bug.** The follow-up work checked that fix, ran the corrected evaluation on SEED-IV, and added comparisons and a way to control how often the model answers for each participant.
 
@@ -126,4 +138,4 @@ Suggested title — **EEG Emotion Recognition with Stable Channel Selection and 
 - Use the team protocol’s 53.54% result and its matching methods throughout. Keep the earlier independent run separate.
 - Include the channel-count, participant, reliability and risk–coverage plots. Report the inconclusive channel comparisons alongside the alignment gain.
 - Keep the batch requirement and the trade-off between coverage and error visible. Remove the old DEAP claims.
-- The local follow-up added `src/revision_experiments.py`, `src/revision_analysis.py`, two regression test files, `RESULTS.md`, `REVISION_METHODS.md` and aggregate tables and plots under `outputs/revision/`. All 54 targeted tests passed. This public note summarizes that work. The manuscript update is still pending.
+- The local follow-up added `src/revision_experiments.py`, `src/revision_analysis.py`, two regression test files, `RESULTS.md`, `REVISION_METHODS.md` and aggregate tables and plots under `outputs/revision/`. See [the run guide](RUN.md) for the tested subset. The manuscript update is still pending.
